@@ -1,0 +1,226 @@
+﻿
+@{
+    ViewBag.Title = "stForm";
+}
+
+<h5>Curd</h5>
+<table border="1"; style="background-color:darkcyan; color:white">
+    <tr>
+        <td>Name:</td>
+        <td><input type="text" id="txtname" /></td>
+    </tr>
+
+    <tr>
+        <td>Age:</td>
+        <td><input type="text" id="txtage" /></td>
+    </tr>
+    <tr>
+        <td>Country</td>
+        <td>
+            <select id="ddlcountry" onchange="state()">
+                <option value="0">Select</option>
+            </select>
+        </td>
+    </tr>
+
+    <tr>
+        <td>State</td>
+        <td>
+            <select id="ddlstate" onchange="city()">
+                <option value="0">Select</option>
+            </select>
+        </td>
+    </tr>
+
+    <tr>
+        <td>City</td>
+        <td>
+            <select id="ddlcity">
+                <option value="0">Select</option>
+            </select>
+        </td>
+    </tr>
+    <tr>
+        <td></td>
+        <td><input type="button" id="btnsave" value="save" onclick="insert()" /></td>
+    </tr>
+</table>
+<br /> <br />
+<table id="gridview"; border="1", style="background-color:cornsilk" width="700px">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Age</th>
+        <th>Country</th>
+        <th>State</th>
+        <th>City</th>
+    </tr>
+</table>
+
+<script src="~/Scripts/jquery-3.7.0.min.js"></script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        select();
+        country();
+    });
+
+
+    function insert() {
+        $.ajax({
+
+            url: 'stt/INSERT',
+            type: 'post',
+            data: {id: IDD,name: $("#txtname").val(), age: $("#txtage").val(), country: $("#ddlcountry").val(), state: $("#ddlstate").val(), city: $("#ddlcity").val() },
+            success: function () {
+                clear();
+                select();
+                alert("Inserted Successfully");
+            },
+            error: function () {
+                alert("Data Not Saved");
+            },
+
+        });
+    }
+    function select() {
+        $.ajax({
+            url: 'stt/SHOW',
+            type: 'post',
+            data: {},
+            asyns: false,
+            success: function (data) {
+                data = JSON.parse(data);
+                $("#gridview").find("tr:gt(0)").remove();
+                for (var i = 0; i < data.length; i++) {
+                    $("#gridview").append('<tr> <td>' + data[i].id + '</td>  <td>' + data[i].name + '</td>  <td>' + data[i].age + '</td>  <td>' + data[i].countryname + '</td>  <td>' + data[i].statename + '</td>  <td>' + data[i].cityname + '</td> <td><input type="button" id="btndelete" value="Delete" onclick="datadelete(' + data[i].id + ')" /></td> <td><input type="button" id="btnedit" value="Edit" onclick="edit(' + data[i].id + ')" /></td> </tr>')
+
+                }
+            },
+            error: function () {
+                alert("Data Not Show");
+            },
+
+        });
+    }
+
+    function edit(id) {
+        $.ajax({
+            url: 'stt/EDIT',
+            type: 'post',
+            data: { id: id },
+            success: function (data) {
+                data = JSON.parse(data);
+
+                $("#txtname").val(data[0].name);
+                $("#txtage").val(data[0].age);
+                $("#ddlcountry").val(data[0].country);
+                $("#ddlstate").val(data[0].state);
+                $("#ddlcity").val(data[0].city);
+
+                $("#btnsave").val("Update");
+
+                IDD = id;
+            },
+            error: function () {
+                alert("Data Not Edit");
+            }
+
+        });
+    }
+
+    function datadelete(id) {
+        $.ajax({
+            url: 'stt/DELETE',
+            type: 'post',
+            data: { id: id },
+            success: function (data) {
+                select();
+                alert("Deleted Successfully");
+            },
+            error: function () {
+                alert("Data Not deleted");
+
+            }
+        });
+    }
+
+    function country() {
+        $.ajax({
+            url: 'stt/COUNTRY',
+            type: 'post',
+            data: {},
+            success: function (data) {
+                data = JSON.parse(data);
+               
+                for (var i = 0; i < data.length; i++) {
+                    $("#ddlcountry").append($('<option></option>').html(data[i].countryname).val(data[i].countryid));
+                }
+                    
+            },
+            error: function () {
+                alert("Country Not Show");
+            },
+
+        });
+    }
+
+    function state() {
+        $.ajax({
+            url: 'stt/STATE',
+            type: 'post',
+            data: { A: $("#ddlcountry").val() },
+            asyns: false,
+            success: function (data) {
+                data = JSON.parse(data);
+                $("#ddlstate").empty();
+                $("#ddlstate").append($('<option></option>').html("Select").val(0));
+               
+                for (var i = 0; i < data.length; i++) {
+                    $("#ddlstate").append($('<option></option>').html(data[i].statename).val(data[i].stateid));
+                }
+
+            },
+            error: function () {
+                alert("State Not Show");
+            },
+
+        });
+    }
+    function city() {
+        $.ajax({
+            url: 'stt/CITY',
+            type: 'post',
+            data: { A: $("#ddlstate").val() },
+            asyns: false,
+            success: function (data) {
+                data = JSON.parse(data);
+                $("#ddlcity").empty();
+                $("#ddlcity").append($('<option></option>').html("Select").val(0));
+
+                for (var i = 0; i < data.length; i++) {
+                    $("#ddlcity").append($('<option></option>').html(data[i].cityname).val(data[i].cityid));
+                }
+
+            },
+            error: function () {
+                alert("City Not Show");
+            },
+
+        });
+    }
+
+    function clear() {
+        $("#txtname").val("");
+        $("#txtage").val("");
+        $("#ddlcountry").val("0");
+        state();
+        $("#ddlstate").val("0");
+        city();
+        $("#ddlcity").val("0");
+        $("#btnsave").val("Save");
+
+        IDD = 0;
+    }
+    var IDD = 0;
+</script>
